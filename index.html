@@ -661,6 +661,13 @@ input:focus,select:focus{border-color:var(--brand-mid)}
       </div>
       <div id="alertNoneMsg" style="display:none" class="alert-none-msg">✅ Аюултай нөхцөл илрэгдсэнгүй</div>
 
+      <!-- Албан ёсны сэрэмжлүүлэг (ЦУОШГ API) -->
+      <div id="officialAlertBox" style="margin:4px 0 10px;padding:8px 10px;border:1.5px solid #d6deea;border-radius:8px;font-size:11px">
+        <div style="font-weight:800;color:#2e3192;margin-bottom:4px">📡 Албан ёсны сэрэмжлүүлэг (ЦУОШГ)</div>
+        <div id="officialAlertStatus" style="color:#535a7e;font-weight:600">Шалгаж байна…</div>
+        <div id="officialAlertList" style="display:flex;flex-direction:column;gap:4px;margin-top:4px"></div>
+      </div>
+
       <!-- Гараар оруулах -->
       <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:5px;margin-top:4px">Гараар оруулах (эсвэл дээрээс сонгоно)</div>
       <input type="text" id="o_alert" placeholder="Хоосон үлдээвэл харагдахгүй" oninput="updateBottomRight(this.value,'')">
@@ -1007,16 +1014,26 @@ function calcSun(date,lat,lng){
   return{rise:fmt(720-4*(lng+H)-eqtime+TZ),set:fmt(720-4*(lng-H)-eqtime+TZ)};
 }
 
+// Сэрэмжлүүлгийн түвшин → шошго, өнгө (брендийн alert өнгө, үргэлж үгээр)
+const ALERT_LEVEL_STYLE = {
+  yellow:{label:'ШАР СЭРЭМЖЛҮҮЛЭГ', color:'#f5c400', pal:'warn_yellow'},
+  orange:{label:'УЛБАР ШАР СЭРЭМЖЛҮҮЛЭГ', color:'#f08a00', pal:'warn_orange'},
+  red:{label:'УЛААН СЭРЭМЖЛҮҮЛЭГ', color:'#d62828', pal:'warn_red'},
+};
+let _officialAlertText = null;
+let _officialAlertLevel = null; // албан ёсны сэрэмжлүүлэг карт дээр байгаа бол түүний түвшин
 function updateBottomRight(alertTxt, sunsetTime){
   const br=document.getElementById('o_bottomRight');
+  const lv = (_officialAlertLevel && alertTxt === _officialAlertText) ? ALERT_LEVEL_STYLE[_officialAlertLevel] : null;
+  const icoColor = lv ? lv.color : '#ffd84d';
   if(alertTxt){
     br.innerHTML=`<div class="ig-alert-block">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style="flex-shrink:0">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ffd84d" stroke-width="2" fill="rgba(255,216,77,0.15)"/>
-        <line x1="12" y1="9" x2="12" y2="13" stroke="#ffd84d" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="12" cy="17" r="1" fill="#ffd84d"/>
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="${icoColor}" stroke-width="2" fill="rgba(255,216,77,0.15)"/>
+        <line x1="12" y1="9" x2="12" y2="13" stroke="${icoColor}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="17" r="1" fill="${icoColor}"/>
       </svg>
-      <div class="ig-alert-text"><strong>АНХААРУУЛГА</strong>${alertTxt}</div>
+      <div class="ig-alert-text"><strong${lv?` style="color:${lv.color}"`:''}>${lv?lv.label:'АНХААРУУЛГА'}</strong>${escHtml(alertTxt)}</div>
     </div>`;
   } else {
     br.innerHTML=`<div class="ig-sun-block">
@@ -1325,6 +1342,81 @@ function applyAlert(idx){
   // Визуаль feedback
   const item = document.getElementById('alertItem_'+idx);
   if(item){ item.classList.add('applied'); item.querySelector('.alert-det-lvl').textContent = '✅ Нэмэгдлээ'; }
+}
+
+
+// ══════════════════════════════════════════
+// АЛБАН ЁСНЫ СЭРЭМЖЛҮҮЛЭГ — weather-proxy /alerts
+// ══════════════════════════════════════════
+// ЦУОШГ-ын хариуны бүтэц хараахан тодорхойгүй тул түгээмэл талбарын нэрсийг уян хатан уншина.
+// Бодит бүтэц тодорхой болмогц normalizeAlert()-ийг л тааруулна.
+let _officialAlerts = [];
+function escHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pick(o, keys){ for(const k of keys){ if(o && o[k] != null && o[k] !== '') return o[k]; } return null; }
+function alertLevelOf(v){
+  const s = String(v ?? '').toLowerCase();
+  if(/red|улаан|extreme|critical|emergency|гамшиг|^3$/.test(s)) return 'red';
+  if(/orange|улбар|severe|high|^2$/.test(s)) return 'orange';
+  return 'yellow';
+}
+function normalizeAlert(a){
+  if(!a || typeof a !== 'object') return null;
+  const text = pick(a, ['message','text','description','desc','content','title','headline','name','type']);
+  if(!text) return null;
+  const areaRaw = pick(a, ['area','region','regions','aimag','province','areas','location','locations']);
+  const area = Array.isArray(areaRaw) ? areaRaw.map(x => typeof x === 'object' ? JSON.stringify(x) : x).join(', ') : String(areaRaw ?? '');
+  const end = pick(a, ['end','endTime','end_time','validTo','valid_to','expires','expiresAt','until']);
+  return {
+    text: String(text).trim(),
+    title: String(pick(a, ['title','headline','type','event','name']) ?? ''),
+    level: alertLevelOf(pick(a, ['level','severity','alertLevel','alert_level','color','colour','grade'])),
+    area, end: end ? Date.parse(end) : NaN, raw: a,
+  };
+}
+function alertRank(l){ return l === 'red' ? 3 : l === 'orange' ? 2 : 1; }
+// Дархан-Уул эсвэл улсын хэмжээнд хамаарах, хугацаа нь дуусаагүй сэрэмжлүүлэг
+function alertIsForUs(n){
+  if(!isNaN(n.end) && n.end < Date.now()) return false;
+  return /дархан|darkhan|нийт нутаг|бүх нутаг|улсын хэмжээ|nationwide|mongolia/i.test(n.area + ' ' + n.text);
+}
+async function fetchOfficialAlerts(auto){
+  const st = document.getElementById('officialAlertStatus');
+  const list = document.getElementById('officialAlertList');
+  const say = t => { if(st) st.textContent = t; };
+  try{
+    const res = await fetch('https://weather-proxy-o14g.onrender.com/alerts');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if(j.configured === false){ say('Холбогдоогүй — сэрэмжлүүлгийн API тохируулагдаагүй байна.'); return; }
+    const rawList = Array.isArray(j) ? j : (j.data || j.alerts || j.items || j.results || []);
+    const all = (Array.isArray(rawList) ? rawList : []).map(normalizeAlert).filter(Boolean);
+    _officialAlerts = all.filter(alertIsForUs).sort((a,b) => alertRank(b.level) - alertRank(a.level));
+    if(list) list.innerHTML = '';
+    if(!_officialAlerts.length){ say(all.length ? `Дархан-Уулд хамаарах идэвхтэй сэрэмжлүүлэг алга (нийт ${all.length}).` : 'Идэвхтэй сэрэмжлүүлэг алга.'); return; }
+    say(`${_officialAlerts.length} сэрэмжлүүлэг байна:`);
+    _officialAlerts.forEach((n, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-s';
+      b.style.cssText = `text-align:left;border-left:4px solid ${ALERT_LEVEL_STYLE[n.level].color}`;
+      b.textContent = `${ALERT_LEVEL_STYLE[n.level].label}: ${n.text}`;
+      b.onclick = () => applyOfficialAlert(i, true);
+      list && list.appendChild(b);
+    });
+    // Автомат: инженер гараар анхааруулга бичээгүй бол хамгийн өндөр түвшнийхийг карт дээр гаргана
+    if(auto && !gv('o_alert')) applyOfficialAlert(0, false);
+  }catch(e){
+    say('Сэрэмжлүүлэг одоогоор татагдсангүй. Хуудсыг дахин ачаалж оролдоно уу.');
+  }
+}
+function applyOfficialAlert(i, manual){
+  const n = _officialAlerts[i]; if(!n) return;
+  _officialAlertLevel = n.level; _officialAlertText = n.text;
+  const inp = document.getElementById('o_alert'); if(inp) inp.value = n.text;
+  updateBottomRight(n.text, '');
+  // Түвшинд тохирсон сэрэмжлүүлгийн өнгө
+  const sel = document.getElementById('palSelect');
+  if(sel) sel.value = ALERT_LEVEL_STYLE[n.level].pal;
+  if(typeof applyPaletteChoice === 'function') applyPaletteChoice(ALERT_LEVEL_STYLE[n.level].pal);
 }
 
 function applyTopAlert(){
@@ -2542,6 +2634,8 @@ function updateRiverCardWidget(){
 buildCondRows();buildSoumBtns();buildSoumImgBtns();renderHistory();
 // Голын усны түвшинг хуудас нээгдэхэд автоматаар татна (proxy 6 цаг хадгалдаг тул хязгаар хэтрэхгүй)
 setTimeout(()=>fetchRiverData(true), 300);
+// Албан ёсны сэрэмжлүүлгийг шалгана (proxy 3 цаг хадгалдаг)
+setTimeout(()=>fetchOfficialAlerts(true), 500);
 initTempSlider();
 initNightDaySliders();
 renderTempHistory();
