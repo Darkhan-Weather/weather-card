@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>5 хоногийн мэдээний карт — Дархан-Уул УЦУОШТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--navy:#2e3192;--blue:#0072bb;--sky:#00adef;--ink:#1b1e4b;--muted:#535a7e;--bg:#f2f6fb;--line:#d6deea}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f8;font-family:Roboto,Arial,sans-serif;color:var(--ink)}
+/* ── Хэрэглэгчийн хэсэг ── */
+.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a{color:#fff;font-weight:700;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px}
+.top h1{margin:0;font-family:'Roboto Condensed',Arial,sans-serif;font-size:20px}
+.wrap{display:flex;gap:20px;padding:20px;flex-wrap:wrap;align-items:flex-start}
+.editor{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h2{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.row2{display:flex;gap:12px;flex-wrap:wrap}
+.row2 label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1 1 180px}
+input,select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;min-width:0}
+.gridtbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border:1px solid var(--line);padding:6px;text-align:center;font-size:12px}
+th{background:var(--bg);color:var(--navy)}
+td.s{font-weight:700;color:var(--navy);text-align:left;white-space:nowrap}
+td select{width:100%;margin-bottom:4px;font-size:12px;padding:4px}
+.tt{display:flex;gap:4px}
+.tt input{width:50%;padding:4px;font-size:13px;text-align:center}
+.tt input.n{border-color:#9cc8ea}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:700;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+.b1{background:var(--navy);color:#fff}.b2{background:var(--sky);color:var(--ink)}.b3{background:#fff;color:var(--navy);border:1px solid var(--line)}
+#caption{white-space:pre-wrap;font-size:13px;background:var(--bg);border-radius:8px;padding:10px;max-height:220px;overflow:auto}
+.preview{flex:0 1 560px;min-width:0;position:sticky;top:12px}
+.scalebox{width:100%;max-width:540px;aspect-ratio:1080/1350;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#fff}
+#scaler{width:1080px;height:1350px;transform-origin:0 0}
+/* ── Карт (1080×1350) — html2canvas-д тохируулсан: сүүдэр, backdrop, object-fit хэрэглэхгүй ── */
+#card{width:1080px;height:1350px;background:#f2f6fb;display:flex;flex-direction:column;font-family:Roboto,Arial,sans-serif;color:#1b1e4b}
+#card .hd{flex:none;background:#fff;padding:34px 48px 28px;display:flex;align-items:center;gap:28px}
+#card .hd img{width:150px;height:94px;display:block}
+#card .hd h2{margin:0;font-family:'Roboto Condensed',Arial,sans-serif;font-size:52px;line-height:56px;color:#2e3192}
+#card .hd .sub{margin-top:8px;font-size:24px;line-height:30px;color:#535a7e}
+#card .hd .iss{margin-top:2px;font-size:19px;line-height:24px;color:#535a7e}
+#card .stripe{flex:none;display:flex;flex-direction:column}
+#card .stripe div{height:4px}
+#card .grid{flex:1;min-height:0;padding:22px 48px 0;display:flex;flex-direction:column;gap:12px}
+#card .r{display:grid;grid-template-columns:184px repeat(5,minmax(0,1fr));gap:10px}
+#card .r.body{flex:1;min-height:0}
+#card .day{text-align:center}
+#card .day b{display:block;font-family:'Roboto Condensed',Arial,sans-serif;font-size:44px;line-height:48px;color:#2e3192}
+#card .day span{font-size:20px;line-height:26px;font-weight:700;color:#535a7e}
+#card .soum{font-family:'Roboto Condensed',Arial,sans-serif;font-size:30px;line-height:36px;color:#2e3192;display:flex;align-items:center}
+#card .c{background:#fff;border:1.5px solid #d6deea;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#card .c.cold{border:3px solid #00adef;background:#eaf8fe}
+#card .ico{width:100px;height:80px;display:block}
+#card .t{display:flex;align-items:center;gap:6px;font-family:'Roboto Condensed',Arial,sans-serif}
+#card .t svg{width:20px;height:20px;display:block}
+#card .tn{font-size:34px;line-height:40px;color:#0072bb}
+#card .td{font-size:26px;line-height:32px;color:#1b1e4b}
+#card .cond{font-size:15px;line-height:18px;color:#535a7e;font-weight:500}
+#card .note{flex:none;margin:16px 48px 0;background:#fff;border-radius:16px;padding:16px 24px;font-size:22px;line-height:28px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+#card .lg{display:flex;gap:16px;color:#535a7e;font-size:19px;white-space:nowrap}
+#card .lg span{display:flex;align-items:center;gap:6px}
+#card .lg svg{width:18px;height:18px}
+#card .ft{flex:none;margin-top:22px;background:#2e3192;color:#fff;padding:22px 48px;font-size:19px;line-height:24px;display:flex;justify-content:space-between}
+@media (max-width:700px){.wrap{padding:12px}.preview{position:static;flex:1 1 100%;width:100%}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🗓 5 хоногийн цаг агаарын мэдээний карт</h1>
+  <a href="./">← Өдрийн карт</a>
+</div>
+
+<div class="wrap">
+  <div class="editor">
+    <div class="box">
+      <h2>Огноо</h2>
+      <div class="row2">
+        <label>Эхлэх өдөр<input type="date" id="startDate"></label>
+        <label>Гаргасан огноо, цаг<input type="text" id="issued" placeholder="жнь: 12.21-ний 17:00"></label>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Сум бүрийн мэдээ</h2>
+      <div class="gridtbl"><table id="editTbl"></table></div>
+      <div class="hint">Нүд бүрт: дээр нь цаг агаарын төлөв, доор нь <b style="color:#0072bb">шөнийн</b> · <b>өдрийн</b> температур (°C). Тоог хасах тэмдэгтэй бичнэ: −27 эсвэл -27.</div>
+      <div class="btns" style="margin-top:10px">
+        <button class="b3" type="button" onclick="copyFirstRow()">Дарханы төлөвийг бусад сумд хуулах</button>
+        <button class="b3" type="button" onclick="clearTemps()">Температур арилгах</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Caption бичвэр</h2>
+      <div id="caption"></div>
+      <div class="btns" style="margin-top:10px">
+        <button class="b3" type="button" onclick="copyCaption()" id="btnCopy">📋 Caption хуулах</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="scalebox" id="scalebox"><div id="scaler"><div id="card"></div></div></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="b1" type="button" onclick="doExport()" id="btnExport" style="flex:1">📥 Зураг татах (1080×1350)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════ ӨГӨГДӨЛ ══════════════
+const SOUMS = ['Дархан','Орхон','Хонгор','Шарын гол'];
+const WEEKDAYS = ['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
+const CONDS = {
+  clear:{t:'Цэлмэг',e:'☀️'}, partly:{t:'Үүлшинэ',e:'⛅'}, cloudy:{t:'Үүлэрхэг',e:'☁️'},
+  snow:{t:'Цас',e:'🌨️'}, blizzard:{t:'Цасан шуурга',e:'🌬️'}, wind:{t:'Салхитай',e:'💨'},
+  rain:{t:'Бороо',e:'🌧️'}, storm:{t:'Аянга',e:'⛈️'}
+};
+const STORE_KEY = 'wc5day_v1';
+let state = null;
+
+function tomorrowISO(){ const d=new Date(); d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); }
+function blank(){ return { start:tomorrowISO(), issued:'', cells:SOUMS.map(()=>Array.from({length:5},()=>({c:'partly',n:'',d:''}))) }; }
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.cells && s.cells.length===SOUMS.length) return s; }catch(e){}
+  return blank();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+// ══════════════ ДҮРС (inline SVG) ══════════════
+const SUN='<circle cx="42" cy="20" r="12" fill="#F5C400"/>';
+const CLOUD='<path d="M14 54h38a12 12 0 0 0 0-24a16 16 0 0 0-30 4.5A10 10 0 0 0 14 54z" fill="#fff" stroke="#9fb3cc" stroke-width="2.5"/>';
+const CLOUD_G='<path d="M14 50h38a12 12 0 0 0 0-24a16 16 0 0 0-30 4.5A10 10 0 0 0 14 50z" fill="#dfe6f0" stroke="#8a9bb3" stroke-width="2.5"/>';
+function flakes(y){ return [22,36,50].map(x=>`<g stroke="#0072BB" stroke-width="2.2" stroke-linecap="round"><path d="M${x} ${y-5}v10M${x-4.5} ${y-2.5}l9 5M${x-4.5} ${y+2.5}l9-5"/></g>`).join(''); }
+const ICONS={
+  clear:`<circle cx="42" cy="38" r="15" fill="#F5C400"/><g stroke="#F5C400" stroke-width="3.5" stroke-linecap="round"><path d="M42 12v6M42 58v6M16 38h6M62 38h6M24 20l4 4M56 52l4 4M24 56l4-4M56 24l4-4"/></g>`,
+  partly:SUN+CLOUD,
+  cloudy:'<path d="M30 40h34a10 10 0 0 0 0-20a14 14 0 0 0-26 3" fill="#dfe6f0" stroke="#8a9bb3" stroke-width="2.5"/>'+CLOUD,
+  snow:CLOUD_G+flakes(62),
+  blizzard:CLOUD_G+flakes(62)+'<g stroke="#535a7e" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M60 44h14M64 52h12"/></g>',
+  wind:'<g stroke="#0072BB" stroke-width="4" stroke-linecap="round" fill="none"><path d="M8 26h40a8 8 0 1 0-8-8"/><path d="M8 40h56a8 8 0 1 1-8 8"/><path d="M8 54h28"/></g>',
+  rain:CLOUD_G+[22,36,50].map(x=>`<path d="M${x} 58l-3 9" stroke="#0072BB" stroke-width="3" stroke-linecap="round"/>`).join(''),
+  storm:CLOUD_G+'<path d="M40 52l-8 12h8l-4 10 12-15h-8l4-7z" fill="#F5C400" stroke="#c99a00" stroke-width="1"/>'
+};
+function icon(c){ return `<svg class="ico" viewBox="0 0 84 76" aria-hidden="true">${ICONS[c]||ICONS.partly}</svg>`; }
+const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 1 1 10 4a7 7 0 0 0 10 11z" fill="#0072BB"/></svg>';
+const SUNI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#F08A00"/><g stroke="#F08A00" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg>';
+
+// ══════════════ ТУСЛАХ ══════════════
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ const s=String(v??'').trim().replace('−','-'); if(s==='') return null; const n=Number(s); return isFinite(n)?Math.round(n):null; }
+function fmt(n){ return n==null?'—':(n<0?'−':n>0?'+':'')+Math.abs(n)+'°'; }
+function pad(n){ return String(n).padStart(2,'0'); }
+function dayDates(){
+  const p=(state.start||tomorrowISO()).split('-').map(Number);
+  return Array.from({length:5},(_,i)=>new Date(p[0],p[1]-1,p[2]+i));
+}
+function md(d){ return `${pad(d.getMonth()+1)}.${pad(d.getDate())}`; }
+
+// ══════════════ ЗАСВАРЛАХ ХҮСНЭГТ ══════════════
+function buildEditor(){
+  const ds=dayDates();
+  const opts=Object.entries(CONDS).map(([k,v])=>`<option value="${k}">${v.e} ${v.t}</option>`).join('');
+  let h='<tr><th>Сум</th>'+ds.map(d=>`<th>${d.getDate()}<br>${WEEKDAYS[d.getDay()]}</th>`).join('')+'</tr>';
+  SOUMS.forEach((s,i)=>{
+    h+=`<tr><td class="s">${s}</td>`+state.cells[i].map((c,j)=>`<td>
+      <select data-i="${i}" data-j="${j}" data-k="c" aria-label="${s} ${j+1}-р өдрийн төлөв">${opts}</select>
+      <div class="tt"><input class="n" data-i="${i}" data-j="${j}" data-k="n" inputmode="numeric" placeholder="шөнө" aria-label="${s} шөнийн температур">
+      <input data-i="${i}" data-j="${j}" data-k="d" inputmode="numeric" placeholder="өдөр" aria-label="${s} өдрийн температур"></div></td>`).join('')+'</tr>';
+  });
+  const t=document.getElementById('editTbl'); t.innerHTML=h;
+  t.querySelectorAll('[data-k]').forEach(el=>{
+    const c=state.cells[el.dataset.i][el.dataset.j]; el.value=c[el.dataset.k];
+    el.addEventListener('input',()=>{ c[el.dataset.k]=el.value; update(); });
+  });
+}
+function copyFirstRow(){ for(let i=1;i<SOUMS.length;i++) for(let j=0;j<5;j++) state.cells[i][j].c=state.cells[0][j].c; buildEditor(); update(); }
+function clearTemps(){ if(!confirm('Бүх температурыг арилгах уу?')) return; state.cells.forEach(r=>r.forEach(c=>{c.n='';c.d='';})); buildEditor(); update(); }
+
+// ══════════════ КАРТ ══════════════
+function coldestInfo(){
+  let min=null; state.cells.forEach(r=>r.forEach(c=>{const n=num(c.n); if(n!=null&&(min==null||n<min)) min=n;}));
+  if(min==null) return null;
+  const ds=dayDates(), hits={};
+  state.cells.forEach((r,i)=>r.forEach((c,j)=>{ if(num(c.n)===min){ (hits[j]=hits[j]||[]).push(SOUMS[i]); } }));
+  const j=Number(Object.keys(hits)[0]);
+  return {min, j, date:md(ds[j]), soums:hits[j]};
+}
+function renderCard(){
+  const ds=dayDates(), cold=coldestInfo();
+  const sub=`${ds[0].getFullYear()}.${md(ds[0])} (${WEEKDAYS[ds[0].getDay()]}) – ${md(ds[4])} (${WEEKDAYS[ds[4].getDay()]}) · Дархан-Уул аймаг`;
+  const iss=state.issued.trim()?`<div class="iss">${esc(state.issued.trim())} цагт гаргав</div>`:'';
+  let rows='';
+  SOUMS.forEach((s,i)=>{
+    rows+=`<div class="r body"><div class="soum">${s}</div>`+state.cells[i].map((c,j)=>{
+      const n=num(c.n), isCold=cold&&n===cold.min&&j===cold.j;
+      return `<div class="c${isCold?' cold':''}">${icon(c.c)}
+        <div class="t tn">${MOON}<span>${fmt(n)}</span></div>
+        <div class="t td">${SUNI}<span>${fmt(num(c.d))}</span></div></div>`;
+    }).join('')+'</div>';
+  });
+  const note=cold?`<span><b>Хамгийн хүйтэн шөнө:</b> ${cold.date} — ${cold.soums.join(', ')} <b style="color:#0072bb">${fmt(cold.min)}C</b></span>`:'<span></span>';
+  document.getElementById('card').innerHTML=`
+    <div class="hd"><img src="assets/logo-mark.png" width="150" height="94" alt="УЦУОШТ">
+      <div><h2>5 ХОНОГИЙН ЦАГ АГААРЫН<br>УРЬДЧИЛСАН МЭДЭЭ</h2><div class="sub">${sub}</div>${iss}</div></div>
+    <div class="stripe"><div style="background:#2e3192"></div><div style="background:#0072bb"></div><div style="background:#00adef"></div></div>
+    <div class="grid"><div class="r"><div></div>${ds.map(d=>`<div class="day"><b>${d.getDate()}</b><span>${WEEKDAYS[d.getDay()]}</span></div>`).join('')}</div>${rows}</div>
+    <div class="note">${note}<span class="lg"><span>${MOON} шөнө</span><span>${SUNI} өдөр</span></span></div>
+    <div class="ft"><span>Дархан-Уул аймгийн УЦУОШТ · darkhan-uul.weather.gov.mn</span><span>Утас: 7037-4161</span></div>`;
+}
+function fitPreview(){
+  const box=document.getElementById('scalebox');
+  document.getElementById('scaler').style.transform=`scale(${box.clientWidth/1080})`;
+}
+
+// ══════════════ CAPTION ══════════════
+function buildCaption(){
+  const ds=dayDates(), cold=coldestInfo();
+  let c=`🗓 5 ХОНОГИЙН ЦАГ АГААРЫН УРЬДЧИЛСАН МЭДЭЭ\n📅 ${md(ds[0])} (${WEEKDAYS[ds[0].getDay()]}) – ${md(ds[4])} (${WEEKDAYS[ds[4].getDay()]})\n`;
+  if(state.issued.trim()) c+=`🕗 ${state.issued.trim()} цагт гаргав\n`;
+  c+=`\nШөнө / өдрийн температур (°C):\n`;
+  SOUMS.forEach((s,i)=>{
+    c+=`\n📍 ${s}\n`+state.cells[i].map((x,j)=>`${md(ds[j])} ${CONDS[x.c].t}: ${fmt(num(x.n))} / ${fmt(num(x.d))}`).join('\n')+'\n';
+  });
+  if(cold) c+=`\n❄️ Хамгийн хүйтэн шөнө: ${cold.date} — ${cold.soums.join(', ')} ${fmt(cold.min)}C\n`;
+  c+=`\n☎️ 7037-4161 | 🌐 darkhan-uul.weather.gov.mn\n#ЦагАгаар #УрьдчилсанМэдээ #5Хоног #Дархан #ДарханУул #УЦУОШТ`;
+  return c;
+}
+function copyCaption(){
+  const t=buildCaption(), b=document.getElementById('btnCopy');
+  const done=()=>{ b.textContent='✅ Хуулагдлаа'; setTimeout(()=>b.textContent='📋 Caption хуулах',1500); };
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done,()=>alert('Хуулж чадсангүй — гараар сонгоно уу.'));
+}
+
+// ══════════════ ЗУРАГ ТАТАХ ══════════════
+async function doExport(){
+  const b=document.getElementById('btnExport'); b.disabled=true; b.textContent='⏳ Бэлтгэж байна...';
+  try{
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const canvas=await html2canvas(document.getElementById('card'),{
+      scale:1,width:1080,height:1350,useCORS:true,backgroundColor:'#f2f6fb',
+      onclone:doc=>{ doc.getElementById('scaler').style.transform='none'; doc.getElementById('scalebox').style.overflow='visible'; }
+    });
+    const a=document.createElement('a');
+    a.download=`weather_5day_${state.start}_1080x1350.png`;
+    a.href=canvas.toDataURL('image/png'); a.click();
+  }catch(e){ alert('Зураг үүсгэж чадсангүй: '+e.message); }
+  b.disabled=false; b.textContent='📥 Зураг татах (1080×1350)';
+}
+
+// ══════════════ ЭХЛҮҮЛЭХ ══════════════
+function update(){ renderCard(); document.getElementById('caption').textContent=buildCaption(); save(); }
+state=load();
+const sd=document.getElementById('startDate'), is=document.getElementById('issued');
+sd.value=state.start; is.value=state.issued;
+sd.addEventListener('change',()=>{ state.start=sd.value||tomorrowISO(); buildEditor(); update(); });
+is.addEventListener('input',()=>{ state.issued=is.value; update(); });
+buildEditor(); update(); fitPreview();
+window.addEventListener('resize',fitPreview);
+</script>
+</body>
+</html>
