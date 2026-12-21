@@ -95,6 +95,12 @@ body{font-family:'Roboto',Arial,sans-serif;background:var(--bg-page);min-height:
 .ig-river-status-dot.safe{background:#4ade80}
 .ig-river-status-dot.warn{background:#fbbf24}
 .ig-river-status-dot.danger{background:#f87171}
+.ig-river-item{display:flex;flex-direction:column;gap:2px}
+.ig-river-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;color:rgba(255,255,255,0.85);font-size:12px;font-weight:700}
+.ig-river-lvl{padding:1px 7px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:.02em}
+.ig-river-lvl.safe{background:#1e8449;color:#fff}
+.ig-river-lvl.warn{background:#f5c400;color:#1b1e4b}
+.ig-river-lvl.danger{background:#d62828;color:#fff}
 /* Facebook горимд */
 .ig-card.fb-mode .ig-river-widget{padding:5px 8px;margin-top:5px}
 .ig-card.fb-mode .ig-river-val{font-size:14px}
@@ -2382,7 +2388,7 @@ function isDarkhanStation(s){
   return false;
 }
 
-async function fetchRiverData(){
+async function fetchRiverData(auto){
   const btn = document.getElementById('btnRiverFetch');
   if(btn){ btn.textContent = '⏳...'; btn.disabled = true; }
 
@@ -2401,6 +2407,7 @@ async function fetchRiverData(){
 
     // Шүүлтэнд нийцсэн зүйл олдоогүй бол raw debug харуулж хэрэглэгчид тохируулах боломж өгнө
     if(!stations.length){
+      if(auto){ if(btn){ btn.textContent = '🔄 Татах'; btn.disabled = false; } return; }
       renderRiverRaw(all);
       if(btn){ btn.textContent = '🔄 Шинэчлэх'; btn.disabled = false; }
       return;
@@ -2408,10 +2415,19 @@ async function fetchRiverData(){
 
     renderRiverData(stations);
     if(btn){ btn.textContent = '🔄 Шинэчлэх'; btn.disabled = false; }
+    // Хуудас нээгдэх үед автоматаар татсан бол карт дээр шууд харуулна
+    if(auto){
+      const cb = document.getElementById('riverShowOnCard');
+      if(cb) cb.checked = true;
+      setRiverOnCard(true);
+    }
 
   } catch(e) {
     const wrap = document.getElementById('riverStations');
-    if(wrap) wrap.innerHTML = `<div style="color:#c62828;font-size:12px;font-weight:700;padding:8px">❌ ${e.message}</div>`;
+    // Автомат горимд API ажиллахгүй бол карт эвдэхгүй — виджет нуугдсан хэвээр, тайван мэдэгдэл
+    if(wrap) wrap.innerHTML = auto
+      ? `<div style="color:#90a4ae;font-size:12px;font-weight:600;padding:8px">Голын мэдээ одоогоор татагдсангүй. Дараа "Татах" товчоор дахин оролдоно уу.</div>`
+      : `<div style="color:#c62828;font-size:12px;font-weight:700;padding:8px">❌ ${e.message}</div>`;
     if(btn){ btn.textContent = '🔄 Дахин оролдох'; btn.disabled = false; }
   }
 }
@@ -2508,11 +2524,15 @@ function updateRiverCardWidget(){
     const {dotCls} = riverStatusInfo(s);
     const trendIcon = s.trend === 'RISING' ? '↑' : s.trend === 'FALLING' ? '↓' : '→';
     const name = (s.name || s.id || 'Гол').replace(/станц|station/gi,'').trim();
-    return `<div class="ig-river-row">
-      <span class="ig-river-name">${name}</span>
-      <span class="ig-river-val">${s.waterLevel ?? '—'}<span class="ig-river-unit">см</span></span>
-      <span style="font-size:11px;color:#90e0ef;margin-left:4px;font-weight:900">${trendIcon}</span>
-      <span class="ig-river-status-dot ${dotCls}"></span>
+    const lvlTxt = dotCls === 'danger' ? 'Аюул' : dotCls === 'warn' ? 'Анхаар' : 'Хэвийн';
+    const flow = (s.flowRate != null && s.flowRate !== '') ? `Урсац ${s.flowRate} м³/с` : '';
+    return `<div class="ig-river-item">
+      <div class="ig-river-row">
+        <span class="ig-river-name">${name}</span>
+        <span class="ig-river-val">${s.waterLevel ?? '—'}<span class="ig-river-unit">см</span></span>
+        <span style="font-size:13px;color:#90e0ef;margin-left:4px;font-weight:900">${trendIcon}</span>
+      </div>
+      <div class="ig-river-sub"><span>${flow}</span><span class="ig-river-lvl ${dotCls}">${lvlTxt}</span></div>
     </div>`;
   }).join('');
 
@@ -2520,6 +2540,8 @@ function updateRiverCardWidget(){
 }
 
 buildCondRows();buildSoumBtns();buildSoumImgBtns();renderHistory();
+// Голын усны түвшинг хуудас нээгдэхэд автоматаар татна (proxy 6 цаг хадгалдаг тул хязгаар хэтрэхгүй)
+setTimeout(()=>fetchRiverData(true), 300);
 initTempSlider();
 initNightDaySliders();
 renderTempHistory();
