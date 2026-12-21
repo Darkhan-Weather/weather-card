@@ -225,6 +225,12 @@ body{font-family:'Roboto',Arial,sans-serif;background:var(--bg-page);min-height:
 .toolbar-btn.success{background:linear-gradient(135deg,#43a047,#1b5e20);color:#fff;border-color:transparent}
 .toolbar-btn:disabled{opacity:0.55;cursor:not-allowed;transform:none}
 .toolbar-sep{width:1px;height:28px;background:var(--border);flex-shrink:0}
+/* Карт сонгогч (өдрийн / 5 хоногийн) — 5day.html-д ч ижил */
+.card-switch{display:flex;gap:2px;background:var(--bg-page);border:1.5px solid var(--border);border-radius:10px;padding:3px}
+.card-switch a{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:8px;font-family:'Roboto',Arial,sans-serif;font-size:12px;font-weight:700;color:var(--text-muted);text-decoration:none;white-space:nowrap}
+.card-switch a:hover{color:var(--brand-dark)}
+.card-switch a.active{background:linear-gradient(135deg,var(--brand-dark),var(--brand-mid));color:#fff}
+@media(max-width:700px){.card-switch{flex:1 1 100%}.card-switch a{flex:1;justify-content:center}.card-switch+.toolbar-sep{display:none}}
 
 /* ══ TWO-COLUMN LAYOUT ══ */
 .app-body{
@@ -542,6 +548,11 @@ input:focus,select:focus{border-color:var(--brand-mid)}
 
 <!-- Toolbar -->
 <div class="toolbar">
+  <nav class="card-switch" aria-label="Карт сонгох">
+    <a href="./" class="active" aria-current="page">🌤️ Өдрийн карт</a>
+    <a href="5day.html">🗓 5 хоногийн карт</a>
+  </nav>
+  <div class="toolbar-sep"></div>
   <button class="toolbar-btn primary" id="btnApiFill" onclick="fillFromWeatherAPI()">⚡ Автомат бөглөх</button>
   <div class="toolbar-sep"></div>
   <button class="toolbar-btn success" onclick="saveToHistory()">💾 Хадгалах</button>
@@ -797,12 +808,6 @@ input:focus,select:focus{border-color:var(--brand-mid)}
 <!-- ══ PREVIEW COLUMN ══ -->
 <div class="preview-col">
 
-  <!-- Preview tabs -->
-  <div class="preview-tabs">
-    <button class="preview-tab active" id="tab-today" onclick="switchPreviewTab('today')">🌤️ Өнөөдрийн карт</button>
-    <a class="preview-tab" id="tab-forecast" href="5day.html" style="text-decoration:none;display:flex;align-items:center;justify-content:center">🗓 5 хоногийн карт</a>
-  </div>
-
   <!-- Today preview -->
   <div id="previewToday">
     <span id="palLbl" style="display:none"></span>
@@ -960,7 +965,7 @@ function toggleCard(hdr){
 function switchPreviewTab(tab){
   document.getElementById('previewToday').style.display = tab==='today'?'block':'none';
   // 5 хоногийн карт тусдаа хуудас (5day.html) тул энд зөвхөн өнөөдрийн карт үлдсэн
-  document.getElementById('tab-today').classList.toggle('active', tab==='today');
+  // Карт сонгогч одоо хэрэгслийн мөрөнд (.card-switch) байрладаг
 }
 
 // ── SCALE CARD ──

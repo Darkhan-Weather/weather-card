@@ -14,9 +14,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:#eef2f8;font-family:Roboto,Arial,sans-serif;color:var(--ink)}
 /* ── Хэрэглэгчийн хэсэг ── */
-.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top a{color:#fff;font-weight:700;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px}
-.top h1{margin:0;font-family:'Roboto Condensed',Arial,sans-serif;font-size:20px}
+/* Толгой ба карт сонгогч — index.html-тэй ижил */
+.app-header{background:linear-gradient(135deg,#2e3192 0%,#0072bb 100%);padding:14px 24px;display:flex;align-items:center;gap:16px}
+.app-header-logo{width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.app-header-logo img{width:46px;height:30px;display:block}
+.app-header-title{color:#fff;flex:1}
+.app-header-title h1{margin:0;font-family:'Roboto Condensed',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:.5px;line-height:1.2}
+.app-header-title p{margin:2px 0 0;font-size:11px;color:rgba(255,255,255,.75)}
+.toolbar{background:#fff;border-bottom:2px solid var(--line);padding:8px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-switch{display:flex;gap:2px;background:#eef2f8;border:1.5px solid var(--line);border-radius:10px;padding:3px}
+.card-switch a{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;white-space:nowrap}
+.card-switch a:hover{color:var(--navy)}
+.card-switch a.active{background:linear-gradient(135deg,#2e3192,#0072bb);color:#fff}
+@media(max-width:700px){.card-switch{flex:1 1 100%}.card-switch a{flex:1;justify-content:center}}
 .wrap{display:flex;gap:20px;padding:20px;flex-wrap:wrap;align-items:flex-start}
 .editor{flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -74,9 +84,18 @@ button{font:inherit;font-size:14px;font-weight:700;border:none;border-radius:10p
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>🗓 5 хоногийн цаг агаарын мэдээний карт</h1>
-  <a href="./">← Өдрийн карт</a>
+<div class="app-header">
+  <div class="app-header-logo"><img src="assets/logo-mark.png" width="46" height="30" alt="УЦУОШТ"></div>
+  <div class="app-header-title">
+    <h1>УС ЦАГ УУР, ОРЧНЫ ШИНЖИЛГЭЭНИЙ ТӨВ</h1>
+    <p>Дархан-Уул аймгийн УЦУОШТ · Цаг агаарын мэдээ бэлтгэх систем</p>
+  </div>
+</div>
+<div class="toolbar">
+  <nav class="card-switch" aria-label="Карт сонгох">
+    <a href="./">🌤️ Өдрийн карт</a>
+    <a href="5day.html" class="active" aria-current="page">🗓 5 хоногийн карт</a>
+  </nav>
 </div>
 
 <div class="wrap">
